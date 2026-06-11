@@ -429,11 +429,25 @@ function applyTheme() {
   if (brandEl) {
     brandEl.innerHTML = isZait ? 'ZAIT<span class="light">PAY</span>' : 'VOLTZ<span class="light">PAY</span>';
   }
-  // Se houver logo do sidebar, podemos garantir que use a logo unificada oficial
+  
+  // Troca a logo do sidebar de forma dinâmica de acordo com a conta selecionada
   const sidebarImg = document.getElementById('sidebarLogoImg');
   if (sidebarImg) {
-    sidebarImg.src = isZait ? 'image/zait-s-fundo.png' : 'image/zait-s-fundo.png'; // Sempre usa a logo oficial unificada conforme solicitado
+    if (isZait) {
+      sidebarImg.src = 'image/zait-s-fundo.png';
+      sidebarImg.style.filter = 'drop-shadow(0 0 10px rgba(212, 175, 55, 0.15))';
+    } else {
+      sidebarImg.src = 'image/voltz-s-fundo.png';
+      sidebarImg.style.filter = 'drop-shadow(0 0 10px rgba(212, 175, 55, 0.15))';
+    }
   }
+  
+  // Atualiza o nome da conta e a marca nas demais áreas do dashboard
+  const userAccountNameEl = document.getElementById('userAccountName');
+  if (userAccountNameEl) {
+    userAccountNameEl.textContent = isZait ? 'Zait Pay' : 'Voltz Pay';
+  }
+
   document.querySelectorAll('.switch-btn').forEach(b => b.classList.toggle('active', b.dataset.account === account));
 }
 
@@ -454,8 +468,11 @@ function renderNav() {
   }).join('');
   
   const pageInfo = menus.find(m => m[0] === page) || (menus.length > 0 ? menus[0] : ['dashboard', 'Dashboard', '']);
+  const activeLabel = account === 'voltz' ? 'Voltz Pay' : 'Zait Pay';
   document.getElementById('pageTitle').textContent = pageInfo[1];
-  document.getElementById('pageSubtitle').textContent = (role === 'MASTER' || role === 'MANAGER') ? 'Gestão da Infraestrutura' : 'Operações Bancárias';
+  document.getElementById('pageSubtitle').textContent = (role === 'MASTER' || role === 'MANAGER') 
+    ? `Gestão da Infraestrutura — ${activeLabel}` 
+    : `Operações Bancárias — ${activeLabel}`;
 }
 
 function openPage(key) { page = key; render(); }
